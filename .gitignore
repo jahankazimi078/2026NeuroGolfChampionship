@@ -1,0 +1,19 @@
+# Python virtualenv
+.venv/
+__pycache__/
+*.pyc
+
+# Raw competition data (immutable, large; never source-controlled per AGENTS.md)
+data/
+
+# Generated submissions and large derived artifacts
+submissions/
+
+# Best-solution ONNX models / zips / csvs are large derived artifacts.
+# Keep only the small metadata record as a pointer.
+best_solution/*
+!best_solution/metadata.json
+
+# Kaggle credentials
+kaggle.json
+.kaggle/
