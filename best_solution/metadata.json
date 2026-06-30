@@ -1,0 +1,5 @@
+{
+  "competition": "neurogolf-2026",
+  "model_count": 400,
+  "note": "Pointer record for the best local run. The ONNX model artifacts, raw competition data, and submission zips are not source-controlled (large/derived; see .gitignore). Rebuild them locally with the builder scripts and the steps in SETUP.md."
+}

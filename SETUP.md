@@ -1,0 +1,67 @@
+# Setup on a new machine (macOS)
+
+The git repo holds only code and docs. The raw competition data, the Python
+environment, generated submissions, and the ONNX model artifacts are **not** in
+git (they are large/derived — see `.gitignore` and `AGENTS.md`). Restore them as
+follows.
+
+## 1. Clone
+
+```bash
+git clone https://github.com/jahankazimi078/2026NeuroGolfChampionship.git
+cd 2026NeuroGolfChampionship
+```
+
+## 2. Python environment (uv, Python 3.14)
+
+The env was built with [uv](https://docs.astral.sh/uv/). `requires-python` is
+pinned to `>=3.14,<3.15` and `.python-version` selects the 3.14 series — this
+matters because `onnxruntime` only ships `cp314` wheels (no 3.15 / prerelease
+builds), so the env must stay on 3.14. Install uv, then:
+
+```bash
+brew install uv          # or: curl -LsSf https://astral.sh/uv/install.sh | sh
+uv python install 3.14
+uv sync                  # creates .venv/ and installs deps from uv.lock (incl. kaggle CLI)
+```
+
+Run anything via `uv run …` or activate with `source .venv/bin/activate`.
+Note: do NOT widen `requires-python` to allow 3.15 — uv will grab the newest
+interpreter and `onnxruntime` has no matching wheel, so `uv sync` fails. The
+committed `uv.lock` keeps resolution reproducible. If a needed wheel ever lacks
+a 3.14 arm64 build, fall back to Python 3.13 by editing `requires-python`.
+
+## 3. Kaggle credentials + competition data
+
+Get an API token from <https://www.kaggle.com/settings> (Account → "Create New
+Token"), then:
+
+```bash
+mkdir -p ~/.kaggle && mv ~/Downloads/kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json
+
+# Accept the competition rules once on the website, then:
+mkdir -p data/raw/neurogolf-2026
+uv run kaggle competitions download -c neurogolf-2026 -p data/raw/neurogolf-2026
+cd data/raw/neurogolf-2026 && unzip -q neurogolf-2026.zip && cd -
+```
+
+This must reproduce `data/raw/neurogolf-2026/taskNNN.json` (400 tasks) plus the
+`neurogolf_utils/` harness. Treat `data/raw/` as immutable.
+
+## 4. Best-solution artifacts (to continue the optimization loop)
+
+The combine step layers newly built models on top of a previous best run's ONNX
+models. Those model zips are large derived artifacts and are not source-controlled;
+regenerate them locally by running the builder scripts (see `CLAUDE.md`), or restore
+your own saved run into `best_solution/runs/<ref>/`. `best_solution/metadata.json`
+(tracked in git) is just a small pointer record.
+
+## 5. Verify
+
+```bash
+uv run python scripts/build_template_submission.py   # rebuilds + validates task001
+```
+
+If that prints a validated task001 model, the toolchain and data are wired up.
+From here, follow the operating loop in `AGENTS.md` and the project overview in
+`CLAUDE.md`.

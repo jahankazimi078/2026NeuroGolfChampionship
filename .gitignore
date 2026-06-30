@@ -1,0 +1,30 @@
+# Python virtualenv
+.venv/
+__pycache__/
+*.pyc
+
+# Raw competition data (immutable, large; never source-controlled per AGENTS.md)
+data/
+
+# Generated submissions and large derived artifacts
+submissions/
+
+# Best-solution ONNX models / zips / csvs are large derived artifacts.
+# Keep only the small metadata record as a pointer.
+best_solution/*
+!best_solution/metadata.json
+
+# Kaggle credentials
+kaggle.json
+.kaggle/
+
+# Local Claude Code harness state (per-machine workflow runs, settings)
+.claude/
+
+# Local strategy / experiment logs (kept private; contain live scores, rankings,
+# and competition source provenance — not for the public mirror).
+goal.md
+experiments.md
+
+# onnxruntime profiling traces (generated, timestamped JSON dumps at repo root)
+/*_2026-*.json
