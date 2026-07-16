@@ -25,6 +25,10 @@ kaggle.json
 # and competition source provenance — not for the public mirror).
 goal.md
 experiments.md
+silver_research*.md
 
 # onnxruntime profiling traces (generated, timestamped JSON dumps at repo root)
 /*_2026-*.json
+
+# Exploratory one-off outputs. Public-ready utilities belong under scripts/.
+scratchpad/

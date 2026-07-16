@@ -48,20 +48,28 @@ cd data/raw/neurogolf-2026 && unzip -q neurogolf-2026.zip && cd -
 This must reproduce `data/raw/neurogolf-2026/taskNNN.json` (400 tasks) plus the
 `neurogolf_utils/` harness. Treat `data/raw/` as immutable.
 
-## 4. Best-solution artifacts (to continue the optimization loop)
+## 4. Best-solution artifacts
 
-The combine step layers newly built models on top of a previous best run's ONNX
-models. Those model zips are large derived artifacts and are not source-controlled;
-regenerate them locally by running the builder scripts (see `CLAUDE.md`), or restore
-your own saved run into `best_solution/runs/<ref>/`. `best_solution/metadata.json`
-(tracked in git) is just a small pointer record.
+The final run contains 400 ONNX models. Generated model packs are intentionally
+not tracked by Git. Restore the final release asset with:
+
+```bash
+gh release download final-54746975 -p submission.zip
+mkdir -p best_solution/runs/54746975
+unzip -q submission.zip -d best_solution/runs/54746975/models
+cp submission.zip best_solution/runs/54746975/submission.zip
+```
+
+`best_solution/metadata.json` is the canonical record for run `54746975`
+(public score **7398.77**).
 
 ## 5. Verify
 
 ```bash
 uv run python scripts/build_template_submission.py   # rebuilds + validates task001
+uv run python -m unittest discover -s tests
 ```
 
-If that prints a validated task001 model, the toolchain and data are wired up.
-From here, follow the operating loop in `AGENTS.md` and the project overview in
-`CLAUDE.md`.
+If those commands pass, the toolchain and data are wired up. The competition is
+closed, so `AGENTS.md` should be read as an archive of the original optimization
+workflow rather than an instruction to submit new entries.
